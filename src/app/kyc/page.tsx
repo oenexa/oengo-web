@@ -1,16 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function KYCUploadPage() {
   const router = useRouter();
-  const [userId, setUserId] = useState("");
-  const [role, setRole] = useState("");
+  const [userId] = useState(() =>
+    typeof window !== "undefined" ? localStorage.getItem("oengo_user_id") || "" : ""
+  );
+  const [role] = useState(() =>
+    typeof window !== "undefined" ? localStorage.getItem("oengo_user_role") || "" : ""
+  );
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  
+
   // Form fields
   const [docType, setDocType] = useState("PASSPORT");
   const [docNumber, setDocNumber] = useState("");
@@ -18,15 +22,6 @@ export default function KYCUploadPage() {
   const [businessCertUploaded, setBusinessCertUploaded] = useState(false);
   const [sanitaryPermitUploaded, setSanitaryPermitUploaded] = useState(false);
   const [haccpConsent, setHaccpConsent] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedId = localStorage.getItem("oengo_user_id") || "";
-      const storedRole = localStorage.getItem("oengo_user_role") || "";
-      setUserId(storedId);
-      setRole(storedRole);
-    }
-  }, []);
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();

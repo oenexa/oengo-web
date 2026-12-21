@@ -23,7 +23,7 @@ export class ApiClientError extends Error {
   public readonly code: ApiErrorCode;
   public readonly requestId?: string;
   public readonly timestamp?: string;
-  public readonly details?: Record<string, any>;
+  public readonly details?: Record<string, unknown>;
 
   constructor(params: {
     message: string;
@@ -31,7 +31,7 @@ export class ApiClientError extends Error {
     code?: ApiErrorCode;
     requestId?: string;
     timestamp?: string;
-    details?: Record<string, any>;
+    details?: Record<string, unknown>;
   }) {
     super(params.message);
     this.name = "ApiClientError";
@@ -63,7 +63,7 @@ export class ApiClientError extends Error {
   }
 }
 
-export async function parseApiError(res: Response, fallbackMessage: string, preParsedBody?: any): Promise<ApiClientError> {
+export async function parseApiError(res: Response, fallbackMessage: string, preParsedBody?: Record<string, unknown> | null): Promise<ApiClientError> {
   const body = preParsedBody ?? (await res.json().catch(() => ({})));
   const headerReqId = res.headers?.get("X-Request-ID") || undefined;
   return new ApiClientError({
@@ -120,7 +120,7 @@ export async function verifyCustomerKYC(
   tier = 2, 
   docType = "PASSPORT", 
   docNumber = ""
-): Promise<any> {
+): Promise<Record<string, unknown>> {
   const res = await fetch(`${API_BASE_URL}/kyc/customer/verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -279,7 +279,7 @@ export async function confirmCardPayment(payload: ConfirmCardPayload): Promise<C
   };
 }
 
-export async function instantPay(userId: string, method: string, amount: number): Promise<any> {
+export async function instantPay(userId: string, method: string, amount: number): Promise<Record<string, unknown>> {
   const res = await fetch(`${API_BASE_URL}/payments/instant-pay`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -300,7 +300,7 @@ export interface CreateOrderPayload {
   commissionPct: number;
   paymentMethod: string;
   cardPayment?: CardPaymentData | null;
-  items: any[];
+  items: Array<Record<string, unknown>>;
 }
 
 export async function createOrder(payload: CreateOrderPayload): Promise<OrderData> {
@@ -358,10 +358,10 @@ export async function assignCourier(orderId: string, courierId = getActiveUserId
     body: JSON.stringify({ courierId })
   });
   if (!res.ok) {
-    return { id: orderId, courierId, status: "READY_FOR_PICKUP" } as any;
+    return { id: orderId, courierId, status: "READY_FOR_PICKUP" } as unknown as OrderData;
   }
   const data = await res.json();
-  return data.order || ({ id: orderId, courierId, status: "READY_FOR_PICKUP" } as any);
+  return data.order || ({ id: orderId, courierId, status: "READY_FOR_PICKUP" } as unknown as OrderData);
 }
 
 export async function confirmPickup(orderId: string, barcode: string): Promise<OrderData> {
@@ -387,14 +387,14 @@ export async function confirmDelivery(orderId: string, code: string): Promise<Or
 }
 
 // ── Rider APIs ──────────────────────────────────────────────────────────────
-export async function getRiderProfile(riderId = getActiveUserId("user_courier")): Promise<any> {
+export async function getRiderProfile(riderId = getActiveUserId("user_courier")): Promise<Record<string, unknown>> {
   const res = await fetch(`${API_BASE_URL}/rider/profile?riderId=${riderId}`);
   if (!res.ok) throw await parseApiError(res, "Failed to fetch rider profile");
   const data = await res.json();
   return data.rider;
 }
 
-export async function toggleRiderStatus(riderId = getActiveUserId("user_courier"), isOnline: boolean): Promise<any> {
+export async function toggleRiderStatus(riderId = getActiveUserId("user_courier"), isOnline: boolean): Promise<Record<string, unknown>> {
   const res = await fetch(`${API_BASE_URL}/rider/status`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -413,7 +413,7 @@ export async function getRiderJobs(riderId = getActiveUserId("user_courier")): P
 }
 
 // ── Admin APIs ──────────────────────────────────────────────────────────────
-export async function getAdminDashboard(): Promise<any> {
+export async function getAdminDashboard(): Promise<Record<string, unknown>> {
   const res = await fetch(`${API_BASE_URL}/admin/dashboard`);
   if (!res.ok) throw await parseApiError(res, "Failed to fetch admin dashboard");
   const data = await res.json();
@@ -421,21 +421,23 @@ export async function getAdminDashboard(): Promise<any> {
 }
 
 // ── Customer Profile & Recommendations ──────────────────────────────────────
-export async function getCustomerProfile(userId = getActiveUserId("user_customer")): Promise<any> {
+export async function getCustomerProfile(userId = getActiveUserId("user_customer")): Promise<Record<string, unknown>> {
   const res = await fetch(`${API_BASE_URL}/customer/profile?userId=${userId}`);
   if (!res.ok) throw await parseApiError(res, "Failed to fetch profile");
   const data = await res.json();
   return data.profile;
 }
 
-export async function getRecommendations(): Promise<any> {
+export async function getRecommendations(): Promise<Record<string, unknown>> {
   const res = await fetch(`${API_BASE_URL}/recommendations`);
   if (!res.ok) throw await parseApiError(res, "Failed to fetch recommendations");
   const data = await res.json();
   return data.recommendations;
 }
 
-export async function loginUser(email: string, password: string): Promise<any> {
+export interface AuthResponse { user: { id: string; role: string; name?: string; email?: string; kycStatus: string }; token?: string; [key: string]: unknown }
+
+export async function loginUser(email: string, password: string): Promise<AuthResponse> {
   const res = await fetch(`${API_BASE_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -462,8 +464,8 @@ export interface RegisterUserPayload {
   gdprConsent?: boolean;
 }
 
-export async function registerUser(payload: RegisterUserPayload | string, email?: string, password?: string, role?: string): Promise<any> {
-  let bodyData: any;
+export async function registerUser(payload: RegisterUserPayload | string, email?: string, password?: string, role?: string): Promise<AuthResponse> {
+  let bodyData: Partial<RegisterUserPayload>;
   if (typeof payload === "string") {
     bodyData = { name: payload, email, password, role };
   } else {
@@ -481,7 +483,7 @@ export async function registerUser(payload: RegisterUserPayload | string, email?
   return res.json();
 }
 
-export async function oauthLogin(name: string, email: string, provider = "GOOGLE", providerId?: string, role = "CUSTOMER"): Promise<any> {
+export async function oauthLogin(name: string, email: string, provider = "GOOGLE", providerId?: string, role = "CUSTOMER"): Promise<AuthResponse> {
   const res = await fetch(`${API_BASE_URL}/auth/oauth`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

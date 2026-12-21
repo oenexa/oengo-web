@@ -31,8 +31,7 @@ export default function CustomerRegisterPage() {
         localStorage.setItem("oengo_user_role", data.user.role);
         router.push("/");
       }
-    } catch (err: any) {
-      setError(err.message || `Failed to sign up with ${provider}`);
+    } catch (err: unknown) { setError(err instanceof Error ? err.message : `Failed to sign up with ${provider}`);
     } finally {
       setSocialLoading(null);
     }
@@ -66,8 +65,7 @@ export default function CustomerRegisterPage() {
         localStorage.setItem("oengo_user_role", data.user.role);
         router.push("/");
       }
-    } catch (err: any) {
-      setError(err.message || "Customer registration failed.");
+    } catch (err: unknown) { setError(err instanceof Error ? err.message : "Customer registration failed.");
     } finally {
       setLoading(false);
     }

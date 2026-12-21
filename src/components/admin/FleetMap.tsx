@@ -9,19 +9,17 @@ interface CourierNode {
   vehicle: string;
 }
 
+const INITIAL_FLEET: CourierNode[] = [
+  { id: "c1", name: "Bob Speed", status: "DELIVERING", lat: 35, lng: 45, vehicle: "🛵" },
+  { id: "c2", name: "Alice Wheels", status: "ONLINE", lat: 55, lng: 20, vehicle: "🚴" },
+  { id: "c3", name: "Charlie Dash", status: "DELIVERING", lat: 70, lng: 80, vehicle: "🛵" },
+  { id: "c4", name: "Dave Ev", status: "ONLINE", lat: 25, lng: 70, vehicle: "🚴" },
+];
+
 export function FleetMap() {
-  const [couriers, setCouriers] = useState<CourierNode[]>([]);
+  const [couriers, setCouriers] = useState<CourierNode[]>(INITIAL_FLEET);
 
   useEffect(() => {
-    // Simulated fleet
-    const mockFleet: CourierNode[] = [
-      { id: "c1", name: "Bob Speed", status: "DELIVERING", lat: 35, lng: 45, vehicle: "🛵" },
-      { id: "c2", name: "Alice Wheels", status: "ONLINE", lat: 55, lng: 20, vehicle: "🚴" },
-      { id: "c3", name: "Charlie Dash", status: "DELIVERING", lat: 70, lng: 80, vehicle: "🛵" },
-      { id: "c4", name: "Dave Ev", status: "ONLINE", lat: 25, lng: 70, vehicle: "🚴" },
-    ];
-    setCouriers(mockFleet);
-
     // Simulate movement
     const interval = setInterval(() => {
       setCouriers(prev => prev.map(c => {

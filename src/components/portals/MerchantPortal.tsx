@@ -52,9 +52,16 @@ export default function MerchantPortal() {
   }, []);
 
   useEffect(() => {
-    fetchAllData();
-    const interval = setInterval(fetchAllData, 6000);
-    return () => clearInterval(interval);
+    const initial = setTimeout(() => {
+      void fetchAllData();
+    }, 0);
+    const interval = setInterval(() => {
+      void fetchAllData();
+    }, 6000);
+    return () => {
+      clearTimeout(initial);
+      clearInterval(interval);
+    };
   }, [fetchAllData]);
 
   // Actions

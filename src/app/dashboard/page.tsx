@@ -7,25 +7,22 @@ import MerchantPortalPage from "@/components/portals/MerchantPortal";
 import RiderPortalPage from "@/components/portals/RiderPortal";
 
 export default function DashboardHub() {
-  const [role, setRole] = useState<string | null>(null);
+  const [role] = useState<string | null>(() =>
+    typeof window !== "undefined" ? localStorage.getItem("oengo_user_role") : null
+  );
   const router = useRouter();
 
   useEffect(() => {
-    const userRole = localStorage.getItem("oengo_user_role");
-    if (!userRole) {
+    if (!role) {
       router.push("/login");
-    } else {
-      setRole(userRole);
-      // Clean SRE professional routing to dedicated routes
-      if (userRole === "RESTAURANT") {
-        router.replace("/restaurant");
-      } else if (userRole === "COURIER") {
-        router.replace("/courier");
-      } else if (userRole === "CUSTOMER") {
-        router.replace("/");
-      }
+    } else if (role === "RESTAURANT") {
+      router.replace("/restaurant");
+    } else if (role === "COURIER") {
+      router.replace("/courier");
+    } else if (role === "CUSTOMER") {
+      router.replace("/");
     }
-  }, [router]);
+  }, [role, router]);
 
   if (!role) {
     return (

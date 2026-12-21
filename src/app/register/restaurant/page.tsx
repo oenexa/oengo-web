@@ -63,8 +63,7 @@ export default function RestaurantRegisterPage() {
         localStorage.setItem("oengo_user_role", data.user.role);
         router.push("/kyc");
       }
-    } catch (err: any) {
-      setError(err.message || "Merchant registration failed.");
+    } catch (err: unknown) { setError(err instanceof Error ? err.message : "Merchant registration failed.");
     } finally {
       setLoading(false);
     }

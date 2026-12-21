@@ -21,22 +21,17 @@ export function RestaurantCard({
   onAddToCart,
   onCustomize
 }: RestaurantCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [manualExpanded, setManualExpanded] = useState(false);
+  const isExpanded = manualExpanded || isSelected;
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [loadingMenu, setLoadingMenu] = useState(false);
   const { t } = useLanguage();
-
-  useEffect(() => {
-    if (isSelected && !isExpanded) {
-      setIsExpanded(true);
-    }
-  }, [isSelected]);
 
   const handleToggleExpand = async (e: React.MouseEvent) => {
     e.stopPropagation();
     onSelect(restaurant);
     const nextExpanded = !isExpanded;
-    setIsExpanded(nextExpanded);
+    setManualExpanded(nextExpanded);
 
     if (nextExpanded && menu.length === 0) {
       setLoadingMenu(true);

@@ -76,17 +76,34 @@ export function useStorefront() {
   }, []);
 
   useEffect(() => {
-    refreshWallet();
-    getCommission().then(c => {
-      // Handle either number or object with ratePct depending on what api returns
-      setCommissionPct(typeof c === 'number' ? c : (c as any).ratePct || 5);
-    }).catch(() => {});
-    getRestaurants().then(setRestaurants).catch(() => {});
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) void refreshWallet();
+    });
+    getCommission()
+      .then((c) => {
+        if (!active) return;
+        const pct = typeof c === "number" ? c : (c as { ratePct?: number })?.ratePct ?? 5;
+        setCommissionPct(pct);
+      })
+      .catch(() => {});
+    getRestaurants()
+      .then((list) => {
+        if (active) setRestaurants(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [refreshWallet]);
 
-  const handleSelectRestaurant = async (r: Restaurant) => {
+  const handleSelectRestaurant = async (r: Restaurant | null) => {
     setSelectedRestaurant(r);
     setCart([]); // Reset cart on restaurant switch
+    if (!r) {
+      setMenuItems([]);
+      return;
+    }
     setLogMessage(`Browsing menu for ${r.name}`);
     try {
       const menu = await getRestaurantMenu(r.id);

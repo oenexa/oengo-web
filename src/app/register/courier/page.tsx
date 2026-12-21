@@ -50,8 +50,7 @@ export default function CourierRegisterPage() {
         localStorage.setItem("oengo_user_role", data.user.role);
         router.push("/kyc");
       }
-    } catch (err: any) {
-      setError(err.message || "Courier registration failed.");
+    } catch (err: unknown) { setError(err instanceof Error ? err.message : "Courier registration failed.");
     } finally {
       setLoading(false);
     }

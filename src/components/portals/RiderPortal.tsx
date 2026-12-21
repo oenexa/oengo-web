@@ -118,7 +118,7 @@ export default function RiderPortalPage() {
         {/* Rider Status Ribbon */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="p-4 bg-slate-900 border border-slate-800 rounded-2xl">
-            <div className="text-xs text-slate-400 font-semibold">Today's Earnings</div>
+            <div className="text-xs text-slate-400 font-semibold">Today&apos;s Earnings</div>
             <div className="text-xl font-black text-emerald-400 mt-1">€42.50</div>
             <div className="text-[10px] text-slate-500">6 deliveries completed</div>
           </div>
@@ -233,7 +233,7 @@ export default function RiderPortalPage() {
           <div className="space-y-6">
             {!activeJob ? (
               <div className="text-center py-12 text-slate-500 text-sm">
-                No active delivery in transit. Switch to "Available Jobs" to accept a new delivery.
+                No active delivery in transit. Switch to &ldquo;Available Jobs&rdquo; to accept a new delivery.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

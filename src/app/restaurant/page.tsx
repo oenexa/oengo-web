@@ -5,21 +5,18 @@ import { useRouter } from "next/navigation";
 import MerchantPortalPage from "@/components/portals/MerchantPortal";
 
 export default function RestaurantDashboardPage() {
-  const [role, setRole] = useState<string | null>(null);
+  const [role] = useState<string | null>(() =>
+    typeof window !== "undefined" ? localStorage.getItem("oengo_user_role") : null
+  );
   const router = useRouter();
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const userRole = localStorage.getItem("oengo_user_role");
-      if (!userRole) {
-        router.push("/login");
-      } else if (userRole !== "RESTAURANT" && userRole !== "ADMIN") {
-        router.push("/dashboard");
-      } else {
-        setRole(userRole);
-      }
+    if (!role) {
+      router.push("/login");
+    } else if (role !== "RESTAURANT" && role !== "ADMIN") {
+      router.push("/dashboard");
     }
-  }, [router]);
+  }, [role, router]);
 
   if (!role) {
     return (

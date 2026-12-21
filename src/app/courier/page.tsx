@@ -5,21 +5,18 @@ import { useRouter } from "next/navigation";
 import RiderPortalPage from "@/components/portals/RiderPortal";
 
 export default function CourierDashboardPage() {
-  const [role, setRole] = useState<string | null>(null);
+  const [role] = useState<string | null>(() =>
+    typeof window !== "undefined" ? localStorage.getItem("oengo_user_role") : null
+  );
   const router = useRouter();
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const userRole = localStorage.getItem("oengo_user_role");
-      if (!userRole) {
-        router.push("/login");
-      } else if (userRole !== "COURIER" && userRole !== "ADMIN") {
-        router.push("/dashboard");
-      } else {
-        setRole(userRole);
-      }
+    if (!role) {
+      router.push("/login");
+    } else if (role !== "COURIER" && role !== "ADMIN") {
+      router.push("/dashboard");
     }
-  }, [router]);
+  }, [role, router]);
 
   if (!role) {
     return (

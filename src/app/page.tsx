@@ -151,7 +151,7 @@ export default function Home() {
                         </div>
                       </div>
                       <button
-                        onClick={() => handleSelectRestaurant(null as any)}
+                        onClick={() => handleSelectRestaurant(null)}
                         className="px-3 py-1.5 rounded-xl bg-slate-850 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 hover:text-white transition cursor-pointer"
                       >
                         ✕ Close Menu

@@ -32,14 +32,10 @@ export function Header({
   isKYCVerified = false
 }: HeaderProps) {
   const router = useRouter();
-  const [role, setRole] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(() =>
+    typeof window !== "undefined" ? localStorage.getItem("oengo_user_role") : null
+  );
   const { t } = useLanguage();
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setRole(localStorage.getItem("oengo_user_role"));
-    }
-  }, []);
 
   const handleLogout = () => {
     localStorage.removeItem("oengo_user_id");
