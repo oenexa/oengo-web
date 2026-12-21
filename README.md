@@ -39,3 +39,7 @@ npm run dev
 # Verify production build & TypeScript validation
 npm run build
 ```
+
+## Documentation
+- [Documentation Index](docs/README.md)
+- [Architecture & Operations Baseline](docs/ARCHITECTURE.md)
