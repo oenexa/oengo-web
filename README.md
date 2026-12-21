@@ -9,7 +9,7 @@ The official, pure frontend web application for the **OENGO** on-demand delivery
 * **Pure Frontend Mandate**: Omnichannel UI for Customers, Restaurant Merchants, Couriers, and Administrators. Zero direct database queries or private financial key operations.
 * **Backend Companion**: Connects to the backend REST & WebSocket API at [`oengo-api`](../oengo-api) via `NEXT_PUBLIC_API_URL` (default: `http://localhost:3001`).
 
-For in-depth architectural patterns, directory standards, and developer instructions, see **[FRONTEND_ARCHITECTURE.md](./FRONTEND_ARCHITECTURE.md)**.
+For in-depth architectural patterns, directory standards, and developer instructions, see **[`docs/architecture/FRONTEND_ARCHITECTURE.md`](./docs/architecture/FRONTEND_ARCHITECTURE.md)** and **[`docs/README.md`](./docs/README.md)**.
 
 ---
 
